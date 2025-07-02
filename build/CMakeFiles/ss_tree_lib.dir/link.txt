@@ -1,0 +1,2 @@
+/usr/bin/ar qc libss_tree_lib.a CMakeFiles/ss_tree_lib.dir/SStree.cpp.o CMakeFiles/ss_tree_lib.dir/indexing.cpp.o
+/usr/bin/ranlib libss_tree_lib.a

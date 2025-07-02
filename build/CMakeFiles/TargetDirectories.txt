@@ -1,0 +1,11 @@
+/home/marcus/+projects/EDA_project/build/CMakeFiles/ss_tree_lib.dir
+/home/marcus/+projects/EDA_project/build/CMakeFiles/ss_tree_test.dir
+/home/marcus/+projects/EDA_project/build/CMakeFiles/ss_tree_interface.dir
+/home/marcus/+projects/EDA_project/build/CMakeFiles/compile_test.dir
+/home/marcus/+projects/EDA_project/build/CMakeFiles/run_test.dir
+/home/marcus/+projects/EDA_project/build/CMakeFiles/test.dir
+/home/marcus/+projects/EDA_project/build/CMakeFiles/compile_interface.dir
+/home/marcus/+projects/EDA_project/build/CMakeFiles/run_interface.dir
+/home/marcus/+projects/EDA_project/build/CMakeFiles/interface.dir
+/home/marcus/+projects/EDA_project/build/CMakeFiles/edit_cache.dir
+/home/marcus/+projects/EDA_project/build/CMakeFiles/rebuild_cache.dir
