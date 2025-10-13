@@ -1,38 +1,8 @@
 [
 {
   "directory": "/home/marcus/+projects/EDA_project/build",
-  "command": "/usr/bin/c++  -I/home/marcus/+projects/EDA_project -I/usr/include/hdf5/serial -g -std=gnu++17 -Wall -Wextra -Wpedantic -Wimplicit-fallthrough -Wsign-conversion -pthread -fsanitize=address -fno-omit-frame-pointer -fsanitize=undefined -fstack-protector-strong -O0 -g3 -fdiagnostics-color=always -o CMakeFiles/ss_tree_lib.dir/SStree.cpp.o -c /home/marcus/+projects/EDA_project/SStree.cpp",
-  "file": "/home/marcus/+projects/EDA_project/SStree.cpp",
-  "output": "CMakeFiles/ss_tree_lib.dir/SStree.cpp.o"
-},
-{
-  "directory": "/home/marcus/+projects/EDA_project/build",
-  "command": "/usr/bin/c++  -I/home/marcus/+projects/EDA_project -I/usr/include/hdf5/serial -g -std=gnu++17 -Wall -Wextra -Wpedantic -Wimplicit-fallthrough -Wsign-conversion -pthread -fsanitize=address -fno-omit-frame-pointer -fsanitize=undefined -fstack-protector-strong -O0 -g3 -fdiagnostics-color=always -o CMakeFiles/ss_tree_lib.dir/indexing.cpp.o -c /home/marcus/+projects/EDA_project/indexing.cpp",
-  "file": "/home/marcus/+projects/EDA_project/indexing.cpp",
-  "output": "CMakeFiles/ss_tree_lib.dir/indexing.cpp.o"
-},
-{
-  "directory": "/home/marcus/+projects/EDA_project/build",
-  "command": "/usr/bin/c++  -I/home/marcus/+projects/EDA_project -g -std=gnu++17 -Wall -Wextra -Wpedantic -Wimplicit-fallthrough -Wsign-conversion -pthread -fsanitize=address -fno-omit-frame-pointer -fsanitize=undefined -fstack-protector-strong -O0 -g3 -fdiagnostics-color=always -o CMakeFiles/ss_tree_test.dir/main.cpp.o -c /home/marcus/+projects/EDA_project/main.cpp",
+  "command": "/usr/bin/g++-14 -DKFR_HAVE_ELLIPTIC=1 -isystem /home/marcus/libs/kfr-install/include -g -std=gnu++20 -DKFR_DEBUG -o CMakeFiles/main.dir/main.cpp.o -c /home/marcus/+projects/EDA_project/main.cpp",
   "file": "/home/marcus/+projects/EDA_project/main.cpp",
-  "output": "CMakeFiles/ss_tree_test.dir/main.cpp.o"
-},
-{
-  "directory": "/home/marcus/+projects/EDA_project/build",
-  "command": "/usr/bin/c++  -I/usr/include/hdf5/serial -I/home/marcus/+projects/EDA_project -g -std=gnu++17 -Wall -Wextra -Wpedantic -Wimplicit-fallthrough -Wsign-conversion -pthread -fsanitize=address -fno-omit-frame-pointer -fsanitize=undefined -fstack-protector-strong -O0 -g3 -fdiagnostics-color=always -o CMakeFiles/ss_tree_interface.dir/Interface.cpp.o -c /home/marcus/+projects/EDA_project/Interface.cpp",
-  "file": "/home/marcus/+projects/EDA_project/Interface.cpp",
-  "output": "CMakeFiles/ss_tree_interface.dir/Interface.cpp.o"
-},
-{
-  "directory": "/home/marcus/+projects/EDA_project/build",
-  "command": "/usr/bin/c++  -I/usr/include/hdf5/serial -I/home/marcus/+projects/EDA_project -g -std=gnu++17 -Wall -Wextra -Wpedantic -Wimplicit-fallthrough -Wsign-conversion -pthread -fsanitize=address -fno-omit-frame-pointer -fsanitize=undefined -fstack-protector-strong -O0 -g3 -fdiagnostics-color=always -o CMakeFiles/ss_tree_interface.dir/CortexAPI.cpp.o -c /home/marcus/+projects/EDA_project/CortexAPI.cpp",
-  "file": "/home/marcus/+projects/EDA_project/CortexAPI.cpp",
-  "output": "CMakeFiles/ss_tree_interface.dir/CortexAPI.cpp.o"
-},
-{
-  "directory": "/home/marcus/+projects/EDA_project/build",
-  "command": "/usr/bin/cc  -I/usr/include/hdf5/serial -I/home/marcus/+projects/EDA_project -g -Wall -Wextra -Wpedantic -Wimplicit-fallthrough -Wsign-conversion -pthread -fsanitize=address -fno-omit-frame-pointer -fsanitize=undefined -fstack-protector-strong -O0 -g3 -fdiagnostics-color=always -o CMakeFiles/ss_tree_interface.dir/tinyfiledialogs.c.o -c /home/marcus/+projects/EDA_project/tinyfiledialogs.c",
-  "file": "/home/marcus/+projects/EDA_project/tinyfiledialogs.c",
-  "output": "CMakeFiles/ss_tree_interface.dir/tinyfiledialogs.c.o"
+  "output": "CMakeFiles/main.dir/main.cpp.o"
 }
 ]
