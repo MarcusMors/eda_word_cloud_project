@@ -8,6 +8,7 @@ from nltk.tokenize import word_tokenize
 # Download required NLTK data
 nltk.download('punkt')
 nltk.download('stopwords')
+nltk.download('punkt_tab')
 
 def process_text(text):
   """
@@ -36,21 +37,45 @@ def process_text(text):
   return stemmed_tokens
 # Example usage
 
+# def read_all_texts(dataset):
+#     encoding = 'utf-8'
+#     print(f"Trying encoding: {encoding}")
+#     with open(dataset, "r", encoding=encoding) as f:
+#       for line_num, line in enumerate(f, 1):
+#         line = line.strip()
+#         # print(line)
+#         # input()
+#         if not line:
+#           continue
+          
+#         try:
+#           data = json.loads(line)
+#           text = data.get("text", "")
+#           if text:
+#             print(f"\n--- Processing document {line_num} ---")
+#             process_text(text)
+#         except json.JSONDecodeError:
+#           continue
+              
+#     print(f"Successfully read with {encoding}")
+  
 def read_all_texts(dataset):
   with open(dataset, "r", encoding="utf-8") as f:
+    # print("all ok1")
     for line in f:
+      # print("all ok2")
       data = json.loads(line)
       text = data.get("text", "")
       if(not text):
         print("text couldn't be fetched, error")
+      # print("all ok2.5")
       process_text(text)
-
-
+      
 def main():
   read_all = "all"
   read_next = "next"
   
-  dataset = "./dataset_2/ftrain.jsonl"
+  dataset = "./dataset_2/ftrain_fixed.jsonl"
   
 
   while True:
