@@ -5,6 +5,8 @@ dataset*/**
 data*/**
 *helper*.*
 
+
+*.log
 # tree ignore: -I "build|data|others|.trunk|.venv|.vscode|"
 
 # Prerequisites

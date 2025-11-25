@@ -1,142 +1,190 @@
+import logging
 import os
 import sys
 import threading
 import time
 
-from flask import Flask, render_template_string
+from flask import Flask, render_template_string, send_file
 
 from wordcloud import WordCloud
 
-IMAGE_FOLDER = 'static'
-IMAGE_NAME = 'current_cloud.png'
-IMAGE_PATH = os.path.join(IMAGE_FOLDER, IMAGE_NAME)
-PORT = 5000
+# --- 1. SETUP PATHS & LOGGING ---
+# We use relative paths so this works regardless of where you call it from
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(BASE_DIR, 'static')
+IMAGE_PATH = os.path.join(STATIC_DIR, 'current_cloud.png')
 
-# Create the static folder if it doesn't exist
-if not os.path.exists(IMAGE_FOLDER):
-    os.makedirs(IMAGE_FOLDER)
+# The log file requested
+LOG_FILE = os.path.join(BASE_DIR, 'input_stream.log')
+
+# Ensure static folder exists
+os.makedirs(STATIC_DIR, exist_ok=True)
+
+# Clean up Flask internal logging to keep the console clean
+log = logging.getLogger('werkzeug')
+log.setLevel(logging.ERROR)
 
 app = Flask(__name__)
 
+# --- 2. THE FLASK WEB SERVER (Consumer) ---
+# This serves the HTML and the Image to the browser
+
 HTML_TEMPLATE = """
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Live Word Cloud</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live WordCloud</title>
     <style>
-        body { font-family: sans-serif; text-align: center; background: #f4f4f4; }
-        h1 { color: #333; }
-        .container { margin-top: 50px; }
-        img { border: 5px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.1); max-width: 90%; }
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f4f4f4; padding-top: 50px; }
+        .card { background: white; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 8px; text-align: center; }
+        img { max-width: 90vw; height: auto; border: 1px solid #ccc; margin-top: 15px; }
+        .status { color: #666; font-size: 0.9rem; margin-top: 10px; }
     </style>
-    <script>
-        // Reload the image every second to show the latest word cloud
-        setInterval(function() {
-            var img = document.getElementById('cloudImage');
-            // Appending a timestamp forces the browser to fetch the new image, 
-            // bypassing the cache.
-            img.src = "/static/current_cloud.png?t=" + new Date().getTime();
-        }, 1000);
-    </script>
 </head>
 <body>
-    <div class="container">
-        <h1>Live Input Word Cloud</h1>
-        <img id="cloudImage" src="/static/current_cloud.png" alt="Waiting for data...">
+    <div class="card">
+        <h2>Live Data Stream</h2>
+        <img id="wc_image" src="/current_cloud.png" alt="Waiting for data stream..." />
+        <div class="status">Refreshes automatically when data arrives</div>
     </div>
+    <script>
+        // Poll for a new image every 1 second
+        setInterval(() => {
+            const img = document.getElementById('wc_image');
+            img.src = "/current_cloud.png?t=" + new Date().getTime();
+        }, 1000);
+    </script>
 </body>
 </html>
 """
 
-def generate_wordcloud(frequencies):
-    """Generates the word cloud and saves it as a file."""
-    if not frequencies:
+@app.route('/')
+def index():
+    return render_template_string(HTML_TEMPLATE)
+
+@app.route('/current_cloud.png')
+def serve_image():
+    if os.path.exists(IMAGE_PATH):
+        return send_file(IMAGE_PATH, mimetype='image/png')
+    else:
+        # Return a blank pixel or 404 if no data yet
+        return "", 404
+
+# --- 3. THE WORDCLOUD GENERATOR ---
+
+def update_wordcloud(freq_dict):
+    """Generates the image and saves it to disk."""
+    if not freq_dict:
         return
 
     try:
-        # Use a higher resolution for better image quality
-        wc = WordCloud(width=1000, height=500, background_color='white')
-        wc.generate_from_frequencies(frequencies)
+        wc = WordCloud(
+            width=800, 
+            height=400, 
+            background_color="white",
+            max_words=100,
+            colormap="magma"
+        )
+        wc.generate_from_frequencies(freq_dict)
         wc.to_file(IMAGE_PATH)
-        # Use sys.stderr for non-data output to keep it separate from stdin/stdout
-        print(f" >> New WordCloud generated with {len(frequencies)} unique words.", file=sys.stderr)
+        print(f" > [WordCloud] Image updated: {len(freq_dict)} words.")
     except Exception as e:
-        print(f"Error generating cloud: {e}", file=sys.stderr)
+        print(f" > [Error] generating image: {e}")
 
-def input_listener():
-    """Reads batches of word-frequency data from standard input."""
-    print(" >> Input listener started. Waiting for data...", file=sys.stderr)
+# --- 4. THE INPUT PROCESSOR (Producer) ---
+# This runs in a separate thread to listen to the pipe continuously
+
+def stdin_listener():
+    """
+    Reads STDIN line-by-line.
+    Logs inputs to 'wordcloud/input_stream.log'.
+    Parses the protocol:
+      Line 1: N (number of items)
+      Line 2..N+1: "Frequency Word"
+    """
     
+    # Open the log file for appending
+    log_f = open(LOG_FILE, 'a')
+    
+    print(" > [System] Listening to STDIN...")
+    
+    current_batch_size = 0
+    items_read = 0
+    current_freq_map = {}
+    
+    # State: 0 = Waiting for N, 1 = Reading items
+    state = 0 
+
     while True:
         try:
-            # 1. Read the number of items (N) in the batch
+            # sys.stdin.readline() blocks until data arrives.
+            # This handles the "human speed" vs "computer speed" perfectly.
             line = sys.stdin.readline()
+            
+            # If line is empty, the pipe was closed (EOF)
             if not line:
-                print(" >> End of input stream reached.", file=sys.stderr)
                 break
             
-            line = line.strip()
-            if not line:
+            # --- LOGGING REQUIREMENT ---
+            log_f.write(line)
+            log_f.flush() # Ensure it hits the disk immediately
+            # ---------------------------
+
+            clean_line = line.strip()
+            if not clean_line:
                 continue
 
-            try:
-                num_items = int(line)
-                if num_items <= 0:
-                    print(f"Warning: Count of items is zero or negative: {num_items}", file=sys.stderr)
-                    continue
-            except ValueError:
-                print(f"Error: Expected an integer size for N, got '{line}'", file=sys.stderr)
-                continue
+            if state == 0:
+                try: # Expecting 'N'
+                    current_batch_size = int(clean_line)
+                    current_freq_map = {}
+                    items_read = 0
+                    state = 1
+                except ValueError:
+                    print(f" > [Error] Expected number, got: '{clean_line}'")
 
-            # 2. Read the next N lines, each containing "count word"
-            current_data = {}
-            valid_items_read = 0
-            
-            for i in range(num_items):
-                data_line = sys.stdin.readline().strip()
-                if not data_line:
-                    # Break if the stream ends unexpectedly before all N items are read
-                    print(f"Warning: Reached end of stream before reading {num_items} items. Read {valid_items_read} items.", file=sys.stderr)
-                    break
-
-                # Split only on the first space: e.g., "6" and "isra"
-                parts = data_line.split(maxsplit=1) 
-                
-                if len(parts) == 2:
+            elif state == 1: # Waiting pairs "int string"
+                parts = clean_line.split(maxsplit=1)
+                if len(parts) >= 2:
                     try:
-                        count = int(parts[0])
+                        freq = int(parts[0])
                         word = parts[1]
                         
-                        # Accumulate frequencies for identical words (like 'isra' and 'dimarco' in your example)
-                        current_data[word] = current_data.get(word, 0) + count
-                        valid_items_read += 1
+                        # Sum frequencies if word appears multiple times in one batch
+                        if word in current_freq_map:
+                            current_freq_map[word] += freq
+                        else:
+                            current_freq_map[word] = freq
+                            
                     except ValueError:
-                        print(f"Warning: Skipping line '{data_line}'. Frequency is not an integer.", file=sys.stderr)
-                        continue
-                else:
-                    print(f"Warning: Skipping line '{data_line}'. Format is not 'count word'.", file=sys.stderr)
-                    continue
-            
-            # 3. Generate WordCloud with the collected data
-            if valid_items_read > 0:
-                generate_wordcloud(current_data)
-            else:
-                print(" >> No valid data read for this batch. Skipping WordCloud generation.", file=sys.stderr)
+                        print(f" > [Error] parsing line: {clean_line}")
+                
+                items_read += 1
+
+                # Check if batch is complete
+                if items_read >= current_batch_size:
+                    # Batch done, update image
+                    update_wordcloud(current_freq_map)
+                    state = 0 # Go back to waiting for N
 
         except Exception as e:
-            print(f"Fatal Input error: {e}", file=sys.stderr)
-            break
+            print(f"Error in listener: {e}")
 
-@app.route('/')
-def index():
-    """Renders the HTML page with the live-reloading image."""
-    return render_template_string(HTML_TEMPLATE)
+    log_f.close()
 
+# --- 5. MAIN EXECUTION ---
 if __name__ == "__main__":
-    # Start the input listener thread
-    t = threading.Thread(target=input_listener, daemon=True)
+    # Create the log file or clear it
+    with open(LOG_FILE, 'w') as f:
+        f.write(f"--- Session Start: {time.ctime()} ---\n")
+
+    # Start the STDIN listener in a background thread (Daemon)
+    # Daemon means this thread will automatically die when the main Flask app quits.
+    t = threading.Thread(target=stdin_listener, daemon=True)
     t.start()
 
-    print(f" >> Server running at http://0.0.0.0:{PORT}", file=sys.stderr)
-    # Start the Flask web server
-    app.run(host='0.0.0.0', port=PORT, debug=False, use_reloader=False)
+    # Start the Flask web server (this blocks the main thread)
+    print(f" > [Server] Running on http://0.0.0.0:5000")
+    app.run(host='0.0.0.0', port=5000, debug=False)
