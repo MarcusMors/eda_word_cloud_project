@@ -1,6 +1,4 @@
+ > [System] Listening to STDIN...
  > [Server] Running on http://0.0.0.0:5000
  * Serving Flask app 'wordcloud_app'
- > [System] Listening to STDIN...
  * Debug mode: off
- > [WordCloud] Image updated: 16 words.
- > [WordCloud] Image updated: 64 words.

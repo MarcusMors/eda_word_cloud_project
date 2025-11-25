@@ -218,6 +218,11 @@ def send_to_data_structure(string_counter):
         for string, count in string_counter.most_common():
             fd4.write(f"{count} {string}\n")
 
+def send_new_t(T):
+    if fd4:
+        fd4.write(f"T {T}\n")
+        fd4.flush()
+
 def process_next_batch(batch_size: int) -> bool:
     """
     Process the next batch of files, starting from where we left off.
