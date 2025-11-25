@@ -1,16 +1,19 @@
 
-to read 5 lines and truncate big fields:
-head -n 5 dataset_2/dev.jsonl | jq 'if has("text") then .text = (.text[0:80] + "...") else . end'
+# Dependencias
+```bash
+python3 -m pip install -r requirements.txt
+```
 
-if it doesn't work, perhaps cutting by newline is the problem, try:
-jq -c 'if has("text") then .text = (.text[0:80] + "...") else . end' filtered_dev.jsonl | head -n 5
+# Requisitos:
 
-if there are multiple big fields:
-jq '
-  with_entries(
-    if (.key == "text" or .key == "content") and (.value | type == "string")
-    then .value |= (.[:100] + "...")
-    else .
-    end
-  )
-' data.jsonl
+Un sistema unix que permita redireccionamiento de comandos, por ejemplo `|`, `>`, `<` o `2>`
+
+# ¿Cómo ejecutar el código?
+
+1. abre el puerto 5000 de tu localhost en un navegador, por ejemplo así http://localhost:5000/
+2. Ejecuta el app.sh
+3. Ingresa tus queries
+
+```bash
+bash ./app.sh
+```

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/marcus/+projects/EDA_project/wordcloud/wordcloud2.py", line 8, in <module>
+    from wordcloud import WordCloud
+  File "/home/marcus/+projects/EDA_project/wordcloud/wordcloud.py", line 24, in <module>
+    for line_number, line in enumerate(sys.stdin, 1):
+                             ~~~~~~~~~^^^^^^^^^^^^^^
+KeyboardInterrupt

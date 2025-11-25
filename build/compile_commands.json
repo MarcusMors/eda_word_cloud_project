@@ -1,8 +1,8 @@
 [
 {
   "directory": "/home/marcus/+projects/EDA_project/build",
-  "command": "/usr/bin/g++-14 -DKFR_HAVE_ELLIPTIC=1 -isystem /home/marcus/libs/kfr-install/include -g -std=gnu++20 -DKFR_DEBUG -o CMakeFiles/main.dir/main.cpp.o -c /home/marcus/+projects/EDA_project/main.cpp",
-  "file": "/home/marcus/+projects/EDA_project/main.cpp",
+  "command": "/usr/bin/g++-14 -DKFR_HAVE_ELLIPTIC=1 -isystem /home/marcus/libs/kfr-install/include -g -std=gnu++20 -DKFR_DEBUG -o CMakeFiles/main.dir/main.cpp.o -c /home/marcus/+projects/EDA_project/data_structure/main.cpp",
+  "file": "/home/marcus/+projects/EDA_project/data_structure/main.cpp",
   "output": "CMakeFiles/main.dir/main.cpp.o"
 }
 ]

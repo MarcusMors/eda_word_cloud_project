@@ -1,4 +1,4 @@
-# Install script for directory: /home/marcus/+projects/EDA_project
+# Install script for directory: /home/marcus/+projects/EDA_project/data_structure
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

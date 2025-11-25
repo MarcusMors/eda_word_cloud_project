@@ -1,10 +1,14 @@
 import json
+import os
 import re
 import string
 import struct
+import sys
 from collections import Counter
+from pathlib import Path
 
 import nltk
+from interface import run_interface
 from nltk.corpus import stopwords
 from nltk.stem import PorterStemmer
 from nltk.tokenize import word_tokenize
@@ -14,6 +18,18 @@ nltk.download('punkt')
 nltk.download('stopwords')
 nltk.download('punkt_tab')
 string_counter = Counter()
+
+
+# ── GLOBAL VARIABLE ───────────────────────────────────────────────────────
+DATA_DIR = "data/eda"  # Change this to your actual directory path
+LAST_FILE_INDEX = 0  # Change this to your actual directory path
+CUT_FILE = "data/cut.txt"
+if os.path.exists(CUT_FILE):
+    with open(CUT_FILE, "r", encoding="utf-8") as f:
+        lehn_cut_words = {line.strip().lower() for line in f if line.strip()}
+else:
+    lehn_cut_words = set()
+# ─────────────────────────────────────────────────────────────────────────
 
 def has_repeated_characters(token, min_length=2):
   if len(token) < min_length:
@@ -36,6 +52,9 @@ def filter_tokens(tokens_lower,stop_words=set(stopwords.words('english'))):
   for token in tokens_lower:
     under_maximum_num_size = len(token) < 2
     # Skip if token is in stop words
+    if token in lehn_cut_words:
+      continue
+    
     if token in stop_words:
       continue
         
@@ -59,40 +78,6 @@ def filter_tokens(tokens_lower,stop_words=set(stopwords.words('english'))):
       continue
         
     filtered_tokens.append(token)
-  return filtered_tokens
-
-# # Numbers mixed with punctuation (like "2.")
-# if re.match(r'^\d+\.$', token_lower):
-#     return False
-
-def filter_tokens_regex(tokens_lower,stop_words=set(stopwords.words('english'))):
-  filtered_tokens = []
-  for token in tokens_lower:
-      token_lower = token.lower()
-      
-      # Skip stopwords
-      if token_lower in stop_words:
-          continue
-          
-      # Skip if it's purely punctuation/special characters
-      if re.match(r'^[\W_\d]+$', token_lower):  # Only non-word characters and digits
-          continue
-          
-      # Skip single characters and digits
-      if len(token_lower) <= 1:
-          continue
-          
-      # Skip tokens that are single digits
-      if token_lower.isdigit() and len(token_lower) == 1:
-          continue
-          
-      # Skip specific unwanted tokens (your list)
-      unwanted_tokens = {
-          'mr.', '’', '“', '”', "'s", "''", '``', '—', '--', '–', 
-          '...', '‘', '&', '[', ']', '@', '{', '}', '|'
-      }
-      if token_lower in unwanted_tokens:
-          continue
   return filtered_tokens
 
 
@@ -125,6 +110,7 @@ def process_text(text):
   # Step 4: Stemming
   stemmed_tokens = [stemmer.stem(token) for token in filtered_tokens]
   string_counter.update(stemmed_tokens)
+  return string_counter
 
 
 
@@ -149,6 +135,19 @@ def read_all_texts(dataset):
       # print("all ok2.5")
       process_text(text)
 
+def read_file(file_path):
+  try:
+    with open(file_path, 'r', encoding='utf-8') as f:
+      text = f.read()
+      return process_text(text)
+      # return
+  except FileNotFoundError:
+    print(f"Error: File '{file_path}' not found", file=sys.stderr)
+    return None
+  except Exception as e:
+    print(f"Error reading file: {e}", file=sys.stderr)
+    return None
+
 def save_counter_binary(counter, filename):
   with open(filename, 'wb') as f:
     # Write number of entries
@@ -162,32 +161,70 @@ def save_counter_binary(counter, filename):
       f.write(struct.pack('I', count))         # count
 
 
-def main():
-  read_all = "all"
-  read_next = "next"
+
+def open_fd4():
+  """
+  Opens file descriptor 4 for writing.
+  If fd4 is not available, this will raise an exception.
+  """
+  return os.fdopen(4, "w")
+
+try:
+  fd4 = open_fd4()
+except Exception as e:
+  print("[main] ERROR: fd4 not available:", e, file=sys.stderr)
+
+
+def insert_documents(n):
+  fd4.write(f"I {n}\n")
+  process_next_batch(n)
+
+def extract_top_k(k):
+  fd4.write(f"K {k}\n")
+  fd4.flush()
+
+def send_to_data_structure(string_counter):
+  fd4.write(f"{len(string_counter)}\n")
+  for string, count in string_counter.most_common():
+    fd4.write(f"{count} {string}\n")
+
+def process_next_batch(batch_size: int) -> bool:
+  """
+  Process the next batch of files, starting from where we left off.
   
-  dataset = "./dataset_2/ftrain_fixed.jsonl"
+  Returns:
+      bool: True if files were processed, False if all files are done
+  """
+  global LAST_FILE_INDEX
+  
+  # 1. Get sorted list of files
+  all_files = sorted(
+    [p for p in Path(DATA_DIR).iterdir() if p.is_file()],
+    key=lambda p: p.name
+  )
+  
+  # 2. Check if we're already at the end
+  if LAST_FILE_INDEX >= len(all_files):
+    return False
+
+  # 3. Get the next batch
+  batch = all_files[LAST_FILE_INDEX:LAST_FILE_INDEX + batch_size]
   
 
-  while True:
-    command = input("Enter command (all/next/exit): ").strip().lower()
-    
-    if command == read_all:
-      print("Reading all data...")
-      read_all_texts(dataset)
-      save_counter_binary(string_counter, "string_counter.bin")
-      print("String counter saved to 'string_counter.bin'")
-      
-    elif command == read_next:
-      print("Reading next data chunk...")
-      # read_all_texts(dataset)
-      # Add logic to read next data chunk
-    elif command == "exit":
-      print("Exiting program.")
-      break
-    else:
-      print("Invalid command. Please enter 'all', 'next', or 'exit'.")
-    
+
+  # start = 0
+  # 4. Process each file
+  for file_path in batch:
+    # fd4.write(f"{start}\n")
+    string_counter = read_file(file_path)
+    send_to_data_structure(string_counter)
+    # start += 1
+
+  # 5. Update the global index
+  LAST_FILE_INDEX += len(batch)
+  
+  return True
+
 
 def testing():
   test_tokens = [
@@ -208,6 +245,15 @@ def testing():
       print(f"'{token}': KEEP")
     else:
       print(f"'{token}': REMOVE")
+
+
+
+def main():
+  run_interface(insert_documents, extract_top_k) 
+  
+  # dataset = "./dataset_2/ftrain_fixed.jsonl"
+    
+
 
 if __name__ == "__main__":
   # testing()

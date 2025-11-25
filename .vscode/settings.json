@@ -6,5 +6,6 @@
     "vector": "cpp",
     "iosfwd": "cpp",
     "string": "cpp"
-  }
+  },
+  "cmake.sourceDirectory": "/home/marcus/+projects/EDA_project/data_structure"
 }

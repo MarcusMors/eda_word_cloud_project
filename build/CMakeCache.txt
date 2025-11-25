@@ -221,7 +221,7 @@ kfr_test_BINARY_DIR:STATIC=/home/marcus/+projects/EDA_project/build
 kfr_test_IS_TOP_LEVEL:STATIC=ON
 
 //Value Computed by CMake
-kfr_test_SOURCE_DIR:STATIC=/home/marcus/+projects/EDA_project
+kfr_test_SOURCE_DIR:STATIC=/home/marcus/+projects/EDA_project/data_structure
 
 
 ########################
@@ -304,7 +304,7 @@ CMAKE_GENERATOR_PLATFORM:INTERNAL=
 CMAKE_GENERATOR_TOOLSET:INTERNAL=
 //Source directory with the top level CMakeLists.txt file for this
 // project
-CMAKE_HOME_DIRECTORY:INTERNAL=/home/marcus/+projects/EDA_project
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/marcus/+projects/EDA_project/data_structure
 //Install .so files without execute permission.
 CMAKE_INSTALL_SO_NO_EXE:INTERNAL=1
 //ADVANCED property for variable: CMAKE_LINKER
