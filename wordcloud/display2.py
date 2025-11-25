@@ -104,4 +104,4 @@ if __name__ == "__main__":
     t.start()
 
     print(f" >> Server running at http://localhost:{PORT}", file=sys.stderr)
-    app.run(host='0.0.0.0', port=PORT, debug=False)
+    app.run(host='0.0.0.0', port=PORT, debug=False, use_reloader=False)
