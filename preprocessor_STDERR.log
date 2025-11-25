@@ -1,0 +1,26 @@
+[nltk_data] Downloading package punkt to /home/marcus/nltk_data...
+[nltk_data]   Package punkt is already up-to-date!
+[nltk_data] Downloading package stopwords to /home/marcus/nltk_data...
+[nltk_data]   Package stopwords is already up-to-date!
+[nltk_data] Downloading package punkt_tab to /home/marcus/nltk_data...
+[nltk_data]   Package punkt_tab is already up-to-date!
+[main] fd4 initialized. Logging to fd4.log
+Traceback (most recent call last):
+  File "/home/marcus/+projects/EDA_project/./preprocessor/preprocessor.py", line 288, in <module>
+    main()
+    ~~~~^^
+  File "/home/marcus/+projects/EDA_project/./preprocessor/preprocessor.py", line 280, in main
+    run_interface(insert_documents, extract_top_k)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marcus/+projects/EDA_project/preprocessor/interface.py", line 64, in run_interface
+    process_docs(n)
+    ~~~~~~~~~~~~^^^
+  File "/home/marcus/+projects/EDA_project/./preprocessor/preprocessor.py", line 205, in insert_documents
+    fd4.write(f"I {n}\n")
+    ~~~~~~~~~^^^^^^^^^^^^
+  File "/home/marcus/+projects/EDA_project/./preprocessor/preprocessor.py", line 48, in write
+    self.pipe.flush() # Vital for pipes to prevent deadlock
+    ~~~~~~~~~~~~~~~^^
+BrokenPipeError: [Errno 32] Broken pipe
+Exception ignored in: <_io.TextIOWrapper name=4 mode='w' encoding='UTF-8'>
+BrokenPipeError: [Errno 32] Broken pipe
