@@ -282,7 +282,7 @@ def testing():
 
 
 def main():
-    run_interface(insert_documents, extract_top_k) 
+    run_interface(insert_documents, extract_top_k, send_new_t) 
   
     # dataset = "./dataset_2/ftrain_fixed.jsonl"
     
